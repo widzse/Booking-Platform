@@ -1,13 +1,25 @@
-# compiled output
-/dist
-/node_modules
-/build
-
-# TypeScript build cache
+# Compiled output
+dist/
+build/
+out/
 *.tsbuildinfo
 
+# Dependencies
+node_modules/
+.pnp/
+.pnp.*
+
+# Monorepo / build caches
+.turbo/
+.next/cache/
+.nuxt/
+.cache/
+.parcel-cache/
+.eslintcache
+.nest/
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 pnpm-debug.log*
@@ -17,13 +29,14 @@ lerna-debug.log*
 
 # OS
 .DS_Store
+Thumbs.db
 
 # Tests
-/coverage
-/.nyc_output
+coverage/
+.nyc_output/
 
 # IDEs and editors
-/.idea
+.idea/
 .project
 .classpath
 .c9/
@@ -38,19 +51,19 @@ lerna-debug.log*
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# dotenv environment variable files
+# Environment variables (keep templates)
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
+.env.*
+!.env.example
+!.env.template
+!.env*.local.example
 
-# temp directory
-.temp
-.tmp
+# Temp directories
+.temp/
+.tmp/
 
 # Runtime data
-pids
+pids/
 *.pid
 *.seed
 *.pid.lock
