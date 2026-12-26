@@ -23,3 +23,11 @@ export const SERVICES = [
 ] as const;
 
 export type ServiceName = (typeof SERVICES)[number];
+
+export const EVENTS = {
+  paymentSucceeded: 'payment.succeeded',
+  orderConfirmed: 'order.confirmed',
+  ticketIssued: 'ticket.issued',
+} as const;
+
+export const TEST_PAY = 'payments.testPay';

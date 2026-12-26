@@ -1,18 +1,15 @@
 import { NestFactory } from '@nestjs/core';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { QUEUES, RMQ_URL } from '@passline/contracts';
+import { MicroserviceOptions } from '@nestjs/microservices';
+import { QUEUES } from '@passline/contracts';
+import { listenerOptions } from '@passline/messaging';
 import { TicketingModule } from './ticketing.module';
 
 
 async function bootstrap() {
-  const app = await NestFactory.createMicroservice<MicroserviceOptions>(TicketingModule, {
-    transport: Transport.RMQ,
-    options: {
-      urls: [RMQ_URL],
-      queue: QUEUES.ticketing,
-      queueOptions: { durable: true },
-    },
-  });
+  const app = await NestFactory.createMicroservice<MicroserviceOptions>(
+    TicketingModule, 
+    listenerOptions(QUEUES.ticketing)
+  );
   await app.listen();
 }
 void bootstrap();
