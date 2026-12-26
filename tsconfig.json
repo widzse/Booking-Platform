@@ -28,6 +28,12 @@
       ],
       "@passline/contracts/*": [
         "./libs/contracts/src/*"
+      ],
+      "@passline/messaging": [
+        "./libs/messaging/src"
+      ],
+      "@passline/messaging/*": [
+        "./libs/messaging/src/*"
       ]
     }
   },
