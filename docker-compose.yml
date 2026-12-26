@@ -1,3 +1,12 @@
+x-app: &app
+  image: passline-app
+  restart: on-failure
+  depends_on:
+    rabbitmq: { condition: service_healthy }
+    postgres: { condition: service_healthy }
+
+x-env: &env
+  RMQ_URL: amqp://guest:guest@rabbitmq:5672
 services:
   rabbitmq:
     image: rabbitmq:4-management
@@ -22,6 +31,55 @@ services:
       test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 10s
       retries: 10
+
+  gateway:
+    <<: *app
+    build: .
+    environment: *env
+    ports: ["3000:3000"]
+
+  identity:
+    <<: *app
+    command: node dist/apps/identity/main
+    environment:
+      <<: *env
+      IDENTITY_DATABASE_URL: postgres://identity:identity@postgres:5432/identity
+
+  catalog:
+    <<: *app
+    command: node dist/apps/catalog/main
+    environment:
+      <<: *env
+      CATALOG_DATABASE_URL: postgres://catalog:catalog@postgres:5432/catalog
+
+  booking:
+    <<: *app
+    command: node dist/apps/booking/main
+    environment:
+      <<: *env
+      BOOKING_DATABASE_URL: postgres://booking:booking@postgres:5432/booking
+
+  payments:
+    <<: *app
+    command: node dist/apps/payments/main
+    environment:
+      <<: *env
+      PAYMENTS_DATABASE_URL: postgres://payments:payments@postgres:5432/payments
+
+  ticketing:
+    <<: *app
+    command: node dist/apps/ticketing/main
+    environment:
+      <<: *env
+      TICKETING_DATABASE_URL: postgres://ticketing:ticketing@postgres:5432/ticketing
+
+  notifications:
+    <<: *app
+    command: node dist/apps/notifications/main
+    environment:
+      <<: *env
+      NOTIFICATIONS_DATABASE_URL: postgres://notifications:notifications@postgres:5432/notifications
+
 
 volumes:
   pgdata:
