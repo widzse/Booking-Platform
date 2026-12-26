@@ -1,8 +1,9 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ModuleRef } from '@nestjs/core';
 import { firstValueFrom, timeout } from 'rxjs';
-import { PATTERNS, SERVICES, ServiceName } from '@passline/contracts';
+import { randomUUID } from 'node:crypto';
+import { PATTERNS, SERVICES, ServiceName, TEST_PAY } from '@passline/contracts';
 
 @Controller('ping')
 export class AppController {
@@ -12,6 +13,14 @@ export class AppController {
   async pingAll() {
     const results = await Promise.all(SERVICES.map((s) => this.ping(s)));
     return Object.fromEntries(results);
+  }
+
+  @Post('flow')
+  startFlow() {
+    return this.moduleRef
+      .get<ClientProxy>('payments', { strict: false })
+      .send(TEST_PAY, { orderId: randomUUID() })
+      .pipe(timeout(3000));
   }
 
   private async ping(service: ServiceName) {

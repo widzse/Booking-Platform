@@ -1,19 +1,25 @@
-import { Controller, Get } from '@nestjs/common';
-import { BookingService } from './booking.service';
-import { MessagePattern } from '@nestjs/microservices';
-import { PATTERNS } from '@passline/contracts';
+import { Controller, Inject, Logger } from '@nestjs/common';
+import { ClientProxy, EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
+import { EVENTS, PATTERNS } from '@passline/contracts';
+import { createEvent, EVENT_BUS } from '@passline/messaging';
+import type { DomainEvent } from '@passline/messaging';
+import { firstValueFrom } from 'rxjs';
 
 @Controller()
 export class BookingController {
-  constructor(private readonly bookingService: BookingService) {}
+  private readonly logger = new Logger(BookingController.name);
 
-  @Get()
-  getHello(): string {
-    return this.bookingService.getHello();
-  }
+  constructor(@Inject(EVENT_BUS) private readonly bus: ClientProxy) {}
 
   @MessagePattern(PATTERNS.bookingPing)
   ping() {
     return { service: 'booking', status: 'ok' };
+  }
+
+  @EventPattern(EVENTS.paymentSucceeded)
+  async on(@Payload() event: DomainEvent) {
+    this.logger.log(`received ${event.type} [${event.correlationId}]`);
+    const next = createEvent(EVENTS.orderConfirmed, 'booking', event.payload, event);
+    await firstValueFrom(this.bus.emit(next.type, next));
   }
 }
