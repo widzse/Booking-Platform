@@ -1,33 +1,28 @@
-import { Controller, GatewayTimeoutException, Get, Inject } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { PATTERNS } from '@passline/contracts';
-import { catchError, throwError, timeout, TimeoutError } from 'rxjs';
-import { AppService } from './app.service';
+import { ModuleRef } from '@nestjs/core';
+import { firstValueFrom, timeout } from 'rxjs';
+import { PATTERNS, SERVICES, ServiceName } from '@passline/contracts';
 
 @Controller('ping')
 export class AppController {
-  constructor(
-    private readonly appService: AppService,
-    @Inject('IDENTITY') private readonly identityClient: ClientProxy,
-  ) {}
-
+  constructor(private readonly moduleRef: ModuleRef) {}
 
   @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  async pingAll() {
+    const results = await Promise.all(SERVICES.map((s) => this.ping(s)));
+    return Object.fromEntries(results);
   }
 
-  @Get('identity')
-  pingIdentity() {
-    return this.identityClient.send(PATTERNS.identityPing, {}).pipe(
-      timeout(3000),
-      catchError((err) =>
-        throwError(() =>
-          err instanceof TimeoutError
-            ? new GatewayTimeoutException('identity did not respond')
-            : err,
-        ),
-      ),
-    );
+  private async ping(service: ServiceName) {
+    const client = this.moduleRef.get<ClientProxy>(service, { strict: false });
+    try {
+      await firstValueFrom(
+        client.send(PATTERNS[`${service}Ping`], {}).pipe(timeout(3000)),
+      );
+      return [service, 'ok'] as const;
+    } catch {
+      return [service, 'down'] as const;
+    }
   }
 }
