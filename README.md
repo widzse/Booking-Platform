@@ -4,7 +4,7 @@ An event ticketing platform built with React, NestJS microservices and a PWA.
 Organizers create and publish events, attendees buy tickets, and door staff scan
 tickets at the entrance, even without a network.
 
-Capstone project, Master's program, November 2026.
+Capstone project, Master's program, November 2026
 
 ## Team
 
